@@ -1,0 +1,347 @@
+/* ==========================================================================
+   Ember Design System — Tokens Layer
+   Switch polarity: data-theme="dark" | "light"
+   Switch accent:   data-accent="ember" | "frost" | "volt" | "cobalt" | "jade" | "crimson"
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Spacing scale */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+
+  /* Radii — soft architectural geometry */
+  --radius-xs: 8px;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 26px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Component sizing (mobile-first >= 44px touch targets) */
+  --size-touch: 44px;
+  --size-icon-btn: 46px;
+  --size-step-btn: 58px;
+  --size-segment: 44px;
+  --size-segment-sm: 30px;
+  --size-control-sm: 36px;
+  --size-control-md: 44px;
+  --size-control-lg: 52px;
+  --size-header: 64px;
+  --size-sidebar: 260px;
+  --size-sidebar-rail: 72px;
+  --size-bottom-nav: 68px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+
+  /* Z-index stack */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-sidebar: 50;
+  --z-backdrop: 70;
+  --z-drawer: 80;
+  --z-popover: 90;
+  --z-toast: 100;
+}
+
+/* --------------------------------------------------------------------------
+   Polarity: DARK (Default — Warm Graphite, never pure #000)
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ground: #0E0D0C;
+  --ground-subtle: #131110;
+  --surface: #1A1816;
+  --surface-raised: #221F1D;
+  --surface-sunken: #12110F;
+  --surface-dial: #262320;
+  --surface-dial-end: #161412;
+  --surface-overlay: rgba(10, 9, 8, 0.72);
+  --surface-glass: rgba(20, 18, 16, 0.88);
+
+  --hairline: rgba(255, 255, 255, 0.07);
+  --hairline-strong: rgba(255, 255, 255, 0.13);
+  --hairline-focus: rgba(255, 255, 255, 0.28);
+
+  --track: rgba(255, 255, 255, 0.12);
+  --track-subtle: rgba(255, 255, 255, 0.06);
+
+  --ink: #F4F1EC;
+  --ink-soft: #D9D4CD;
+  --muted: #A39E97;
+  --subtle: #8F897F;
+  --on-ink: #141210;
+
+  /* Shadows — strictly limited per Ember principle */
+  --shadow-dial: 0 22px 52px rgba(0, 0, 0, 0.52);
+  --shadow-float: 0 18px 44px rgba(0, 0, 0, 0.56);
+
+  /* Semantic status */
+  --success: #47C58C;
+  --success-soft: #7FE0B4;
+  --success-tint: rgba(71, 197, 140, 0.13);
+  --success-border: rgba(71, 197, 140, 0.36);
+
+  --warning: #E6B53E;
+  --warning-soft: #F2CE74;
+  --warning-tint: rgba(230, 181, 62, 0.13);
+  --warning-border: rgba(230, 181, 62, 0.36);
+
+  --danger: #FF646B;
+  --danger-soft: #FF9BA0;
+  --danger-tint: rgba(255, 100, 107, 0.13);
+  --danger-border: rgba(255, 100, 107, 0.38);
+
+  --info: #56B9F5;
+  --info-soft: #96D5FA;
+  --info-tint: rgba(86, 185, 245, 0.13);
+  --info-border: rgba(86, 185, 245, 0.36);
+
+  /* Secondary data series (from brand book) */
+  --mist: #7FD1C2;
+
+  /* Fixed 6-slot categorical palette (Donut charts & legend dots ONLY) */
+  --data-1: #FF7A3D;
+  --data-2: #25BAF2;
+  --data-3: #47C58C;
+  --data-4: #AA9AFC;
+  --data-5: #C7A92A;
+  --data-6: #E885BF;
+  --data-other: #8F897F;
+
+  /* Brand-book direct aliases */
+  --ember: #FF7A3D;
+  --ember-soft: #FFB08A;
+  --ember-tint: rgba(255, 122, 61, 0.14);
+  --frost: #8DB8FF;
+  --frost-soft: #C2DAFF;
+  --frost-tint: rgba(141, 184, 255, 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   Polarity: LIGHT (Warm Architectural Alabaster, never stark #FFF)
+   -------------------------------------------------------------------------- */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --ground: #F5F3EE;
+  --ground-subtle: #ECE9E2;
+  --surface: #FCFBF8;
+  --surface-raised: #FFFFFF;
+  --surface-sunken: #EFEDE7;
+  --surface-dial: #FFFFFF;
+  --surface-dial-end: #EAE6DE;
+  --surface-overlay: rgba(20, 18, 16, 0.38);
+  --surface-glass: rgba(252, 251, 248, 0.90);
+
+  --hairline: rgba(24, 21, 18, 0.09);
+  --hairline-strong: rgba(24, 21, 18, 0.16);
+  --hairline-focus: rgba(24, 21, 18, 0.34);
+
+  --track: rgba(24, 21, 18, 0.13);
+  --track-subtle: rgba(24, 21, 18, 0.06);
+
+  --ink: #161412;
+  --ink-soft: #34302C;
+  --muted: #5C564F;
+  --subtle: #6B645C;
+  --on-ink: #FCFBF8;
+
+  --shadow-dial: 0 20px 44px rgba(24, 21, 18, 0.12);
+  --shadow-float: 0 16px 38px rgba(24, 21, 18, 0.14);
+
+  --success: #107E52;
+  --success-soft: #0C6541;
+  --success-tint: rgba(16, 126, 82, 0.10);
+  --success-border: rgba(16, 126, 82, 0.32);
+
+  --warning: #9A6906;
+  --warning-soft: #7D5504;
+  --warning-tint: rgba(154, 105, 6, 0.10);
+  --warning-border: rgba(154, 105, 6, 0.32);
+
+  --danger: #C5222E;
+  --danger-soft: #A11B25;
+  --danger-tint: rgba(197, 34, 46, 0.09);
+  --danger-border: rgba(197, 34, 46, 0.32);
+
+  --info: #0E6CA8;
+  --info-soft: #0B5686;
+  --info-tint: rgba(14, 108, 168, 0.09);
+  --info-border: rgba(14, 108, 168, 0.32);
+
+  --mist: #0E7F6F;
+
+  --data-1: #D94E14;
+  --data-2: #0A7FB5;
+  --data-3: #128559;
+  --data-4: #6550D6;
+  --data-5: #9E7A08;
+  --data-6: #B93D85;
+  --data-other: #6B645C;
+
+  --ember: #D94E14;
+  --ember-soft: #A83A0C;
+  --ember-tint: rgba(217, 78, 20, 0.10);
+  --frost: #1D63DC;
+  --frost-soft: #1646A0;
+  --frost-tint: rgba(29, 99, 220, 0.09);
+}
+
+/* --------------------------------------------------------------------------
+   Accent Palettes (One glowing accent per screen / app)
+   -------------------------------------------------------------------------- */
+
+/* 1. EMBER — Signature Thermal Orange (Default) */
+:root,
+[data-accent="ember"] {
+  --accent: #FF7A3D;
+  --accent-hover: #FF905E;
+  --accent-soft: #FFB08A;
+  --accent-tint: rgba(255, 122, 61, 0.14);
+  --accent-border: rgba(255, 122, 61, 0.48);
+  --accent-glow: rgba(255, 122, 61, 0.13);
+  --on-accent: #141210;
+  --shadow-accent: 0 10px 28px rgba(255, 122, 61, 0.32);
+}
+[data-theme="light"][data-accent="ember"],
+[data-theme="light"]:not([data-accent]) {
+  --accent: #D94E14;
+  --accent-hover: #BE430F;
+  --accent-soft: #A83A0C;
+  --accent-tint: rgba(217, 78, 20, 0.10);
+  --accent-border: rgba(217, 78, 20, 0.38);
+  --accent-glow: rgba(217, 78, 20, 0.08);
+  --on-accent: #FFFFFF;
+  --shadow-accent: 0 10px 24px rgba(217, 78, 20, 0.22);
+}
+
+/* 2. FROST — Signature Cryo Blue */
+[data-accent="frost"] {
+  --accent: #8DB8FF;
+  --accent-hover: #A8C9FF;
+  --accent-soft: #C2DAFF;
+  --accent-tint: rgba(141, 184, 255, 0.13);
+  --accent-border: rgba(141, 184, 255, 0.48);
+  --accent-glow: rgba(141, 184, 255, 0.12);
+  --on-accent: #101622;
+  --shadow-accent: 0 10px 28px rgba(141, 184, 255, 0.28);
+}
+[data-theme="light"][data-accent="frost"] {
+  --accent: #1D63DC;
+  --accent-hover: #1651BA;
+  --accent-soft: #1646A0;
+  --accent-tint: rgba(29, 99, 220, 0.09);
+  --accent-border: rgba(29, 99, 220, 0.36);
+  --accent-glow: rgba(29, 99, 220, 0.08);
+  --on-accent: #FFFFFF;
+  --shadow-accent: 0 10px 24px rgba(29, 99, 220, 0.22);
+}
+
+/* 3. VOLT — Architectural Acid Lime */
+[data-accent="volt"] {
+  --accent: #B8F25A;
+  --accent-hover: #CAF77F;
+  --accent-soft: #D7FA9E;
+  --accent-tint: rgba(184, 242, 90, 0.12);
+  --accent-border: rgba(184, 242, 90, 0.44);
+  --accent-glow: rgba(184, 242, 90, 0.10);
+  --on-accent: #12170A;
+  --shadow-accent: 0 10px 28px rgba(184, 242, 90, 0.24);
+}
+[data-theme="light"][data-accent="volt"] {
+  --accent: #467F08;
+  --accent-hover: #386606;
+  --accent-soft: #2F5605;
+  --accent-tint: rgba(70, 127, 8, 0.10);
+  --accent-border: rgba(70, 127, 8, 0.36);
+  --accent-glow: rgba(70, 127, 8, 0.07);
+  --on-accent: #FFFFFF;
+  --shadow-accent: 0 10px 24px rgba(70, 127, 8, 0.20);
+}
+
+/* 4. COBALT — Electric Indigo-Blue */
+[data-accent="cobalt"] {
+  --accent: #7690FF;
+  --accent-hover: #91A6FF;
+  --accent-soft: #B8C6FF;
+  --accent-tint: rgba(118, 144, 255, 0.14);
+  --accent-border: rgba(118, 144, 255, 0.48);
+  --accent-glow: rgba(118, 144, 255, 0.13);
+  --on-accent: #101324;
+  --shadow-accent: 0 10px 28px rgba(118, 144, 255, 0.30);
+}
+[data-theme="light"][data-accent="cobalt"] {
+  --accent: #3450E0;
+  --accent-hover: #2841C4;
+  --accent-soft: #2237A8;
+  --accent-tint: rgba(52, 80, 224, 0.09);
+  --accent-border: rgba(52, 80, 224, 0.36);
+  --accent-glow: rgba(52, 80, 224, 0.08);
+  --on-accent: #FFFFFF;
+  --shadow-accent: 0 10px 24px rgba(52, 80, 224, 0.22);
+}
+
+/* 5. JADE — Vivid Mineral Emerald */
+[data-accent="jade"] {
+  --accent: #3ED8A2;
+  --accent-hover: #5EE2B4;
+  --accent-soft: #8CEDCC;
+  --accent-tint: rgba(62, 216, 162, 0.12);
+  --accent-border: rgba(62, 216, 162, 0.42);
+  --accent-glow: rgba(62, 216, 162, 0.10);
+  --on-accent: #0B1914;
+  --shadow-accent: 0 10px 28px rgba(62, 216, 162, 0.25);
+}
+[data-theme="light"][data-accent="jade"] {
+  --accent: #0B8059;
+  --accent-hover: #086848;
+  --accent-soft: #07593D;
+  --accent-tint: rgba(11, 128, 89, 0.09);
+  --accent-border: rgba(11, 128, 89, 0.36);
+  --accent-glow: rgba(11, 128, 89, 0.07);
+  --on-accent: #FFFFFF;
+  --shadow-accent: 0 10px 24px rgba(11, 128, 89, 0.20);
+}
+
+/* 6. CRIMSON — Signal Rose-Coral */
+[data-accent="crimson"] {
+  --accent: #FF6B8A;
+  --accent-hover: #FF88A1;
+  --accent-soft: #FFB0C1;
+  --accent-tint: rgba(255, 107, 138, 0.13);
+  --accent-border: rgba(255, 107, 138, 0.46);
+  --accent-glow: rgba(255, 107, 138, 0.12);
+  --on-accent: #1A0D10;
+  --shadow-accent: 0 10px 28px rgba(255, 107, 138, 0.28);
+}
+[data-theme="light"][data-accent="crimson"] {
+  --accent: #C81E49;
+  --accent-hover: #A9173C;
+  --accent-soft: #911433;
+  --accent-tint: rgba(200, 30, 73, 0.09);
+  --accent-border: rgba(200, 30, 73, 0.35);
+  --accent-glow: rgba(200, 30, 73, 0.07);
+  --on-accent: #FFFFFF;
+  --shadow-accent: 0 10px 24px rgba(200, 30, 73, 0.22);
+}

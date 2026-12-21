@@ -1,0 +1,1633 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="ember">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ember Design System v2.0 — Architectural Multi-App UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/ember.css" />
+  <style>
+    /* Showcase-only layout accents */
+    .sc-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      scroll-margin-top: 88px;
+    }
+    .sc-cover {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      padding: var(--space-6);
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: var(--space-3);
+    }
+    @media (min-width: 768px) {
+      .sc-cover { padding: var(--space-8); min-height: 290px; }
+    }
+    .sc-cover__art {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: min(56%, 460px);
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+    .sc-cover__copy {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    @media (max-width: 639px) {
+      .sc-cover__art { opacity: 0.24; width: 100%; }
+    }
+
+    .sc-accent-swatches {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sc-swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      padding: 0;
+      cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+    .sc-swatch-dot:hover { transform: scale(1.12); }
+    .sc-swatch-dot[aria-pressed="true"] {
+      border-color: var(--ink);
+      transform: scale(1.08);
+    }
+
+    .sc-palette-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      text-align: left;
+      transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+    }
+    .sc-palette-card:hover { border-color: var(--hairline-strong); transform: translateY(-1px); }
+    .sc-palette-card[aria-pressed="true"] {
+      border-color: var(--accent-border);
+      background: var(--accent-tint);
+    }
+    .sc-palette-bar {
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+    }
+
+    .sc-token-swatch {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color var(--dur-fast) var(--ease-out);
+    }
+    .sc-token-swatch:hover { border-color: var(--hairline-focus); }
+    .sc-token-swatch__chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      flex: none;
+    }
+
+    .sc-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+    }
+    .sc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 580px;
+    }
+    .sc-table th,
+    .sc-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .sc-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--subtle);
+      font-weight: 500;
+    }
+    .sc-table tr:last-child td { border-bottom: 0; }
+    .sc-table code {
+      font-size: 0.78rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--track-subtle);
+      color: var(--ink);
+    }
+
+    .sc-viewport-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--track-subtle);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .sc-mobile-preview {
+      max-width: 390px;
+      margin-inline: auto;
+      padding: var(--space-4);
+      border-radius: var(--radius-xl);
+      background: var(--ground);
+      border: 1px solid var(--hairline-strong);
+    }
+  </style>
+</head>
+<body>
+
+<div class="eb-shell" id="appShell">
+
+  <!-- ====================================================================
+       LEFT SIDEBAR NAVIGATION (Desktop persistent, collapsible icon rail)
+       ==================================================================== -->
+  <aside class="eb-sidebar" aria-label="Primary navigation">
+    <div class="eb-sidebar__brand">
+      <a href="#top" class="eb-sidebar__logo">
+        <span class="eb-brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v4M12 17v4M4.9 7.1l2.8 2.8M16.3 14.1l2.8 2.8M3 12h4M17 12h4"/></svg>
+        </span>
+        <span class="eb-sidebar__brand-text">Ember DS <span class="eb-caption">2.0</span></span>
+      </a>
+      <button type="button" class="eb-round-btn eb-round-btn--sm" id="collapseSidebarBtn" aria-label="Toggle sidebar rail" title="Collapse / expand sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+
+    <nav class="eb-nav-group" aria-label="Foundations">
+      <span class="eb-nav-group__title">Foundations</span>
+      <a href="#themes" class="eb-nav-item is-active" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
+        <span class="eb-nav-item__text">Colors &amp; Themes</span>
+        <span class="eb-nav-item__badge">12</span>
+      </a>
+      <a href="#typography" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+        <span class="eb-nav-item__text">Typography</span>
+      </a>
+    </nav>
+
+    <nav class="eb-nav-group" aria-label="Components">
+      <span class="eb-nav-group__title">Components</span>
+      <a href="#buttons" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="7" width="18" height="10" rx="5"/></svg>
+        <span class="eb-nav-item__text">Buttons &amp; Groups</span>
+      </a>
+      <a href="#alerts" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="eb-nav-item__text">Alerts &amp; Toasts</span>
+      </a>
+      <a href="#forms" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 14h6"/></svg>
+        <span class="eb-nav-item__text">Forms &amp; Controls</span>
+      </a>
+      <a href="#chips" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5"/></svg>
+        <span class="eb-nav-item__text">Chips &amp; Badges</span>
+      </a>
+      <a href="#cards" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        <span class="eb-nav-item__text">Cards &amp; Tiles</span>
+      </a>
+      <a href="#dial" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/></svg>
+        <span class="eb-nav-item__text">ArcDial &amp; Modes</span>
+      </a>
+      <a href="#collapse" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="eb-nav-item__text">Collapse</span>
+      </a>
+      <a href="#navigation" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+        <span class="eb-nav-item__text">Headers &amp; Navs</span>
+      </a>
+      <a href="#progress" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 14v-4M8 15V9M12 16V8M16 14v-4M20 13v-2"/></svg>
+        <span class="eb-nav-item__text">Progress &amp; Load</span>
+      </a>
+    </nav>
+
+    <nav class="eb-nav-group" aria-label="Data Visualization">
+      <span class="eb-nav-group__title">Charts</span>
+      <a href="#charts" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg>
+        <span class="eb-nav-item__text">All Charts</span>
+        <span class="eb-nav-item__badge">7</span>
+      </a>
+      <a href="#parity" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="eb-nav-item__text">Brand Parity</span>
+      </a>
+    </nav>
+
+    <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--hairline)">
+      <a href="./examples/app-shell.html" class="eb-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
+        <span class="eb-nav-item__text">Starter App Shell</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ====================================================================
+       MAIN COLUMN: Sticky Header + Showcase Content
+       ==================================================================== -->
+  <div class="eb-shell__main" id="top">
+    <header class="eb-header">
+      <div class="eb-header__left">
+        <button type="button" class="eb-round-btn eb-round-btn--sm eb-mobile-only" id="openDrawerBtn" aria-label="Open navigation drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h12"/></svg>
+        </button>
+        <div class="eb-header__title-block">
+          <span class="eb-overline" style="font-size:10px">Architectural System · v2.0</span>
+          <span class="eb-header__title">Ember Design</span>
+        </div>
+      </div>
+
+      <div class="eb-header__right">
+        <div class="sc-accent-swatches eb-desktop-only" role="group" aria-label="Select accent palette">
+          <button type="button" class="sc-swatch-dot" data-accent-pick="ember" style="background:#FF7A3D" aria-label="Ember orange" aria-pressed="true" title="Ember"></button>
+          <button type="button" class="sc-swatch-dot" data-accent-pick="frost" style="background:#8DB8FF" aria-label="Frost blue" aria-pressed="false" title="Frost"></button>
+          <button type="button" class="sc-swatch-dot" data-accent-pick="volt" style="background:#B8F25A" aria-label="Volt lime" aria-pressed="false" title="Volt"></button>
+          <button type="button" class="sc-swatch-dot" data-accent-pick="cobalt" style="background:#7690FF" aria-label="Cobalt indigo" aria-pressed="false" title="Cobalt"></button>
+          <button type="button" class="sc-swatch-dot" data-accent-pick="jade" style="background:#3ED8A2" aria-label="Jade emerald" aria-pressed="false" title="Jade"></button>
+          <button type="button" class="sc-swatch-dot" data-accent-pick="crimson" style="background:#FF6B8A" aria-label="Crimson rose" aria-pressed="false" title="Crimson"></button>
+        </div>
+
+        <button type="button" class="eb-round-btn eb-round-btn--sm" id="themeToggleBtn" aria-label="Toggle light and dark theme" title="Switch Light / Dark theme">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+
+        <button type="button" class="eb-round-btn eb-round-btn--sm" id="quickToastBtn" aria-label="Preview live notification">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="eb-round-btn__dot" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="eb-shell__content eb-stack eb-stack--xl">
+
+      <!-- HERO COVER (Architectural homage to Brand Book Cover) -->
+      <section class="sc-cover" aria-label="Ember Design System overview">
+        <svg class="sc-cover__art" viewBox="0 0 460 300" aria-hidden="true" preserveAspectRatio="xMaxYMid slice">
+          <rect x="240" y="-30" width="140" height="250" rx="26" fill="var(--accent)"/>
+          <circle cx="422" cy="70" r="38" fill="var(--ink)" opacity="0.16"/>
+          <rect x="380" y="196" width="68" height="68" rx="18" fill="var(--ink)"/>
+          <rect x="64" y="232" width="116" height="40" rx="20" fill="var(--accent-soft)" opacity="0.88"/>
+          <g transform="translate(122 124)">
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--accent)" transform="rotate(-135)"/>
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--accent)" transform="rotate(-112.5)"/>
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--accent)" transform="rotate(-90)"/>
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--accent)" transform="rotate(-67.5)"/>
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--accent)" transform="rotate(-45)"/>
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--accent)" transform="rotate(-22.5)"/>
+            <rect x="-3" y="-94" width="6" height="32" rx="3" fill="var(--ink)" transform="rotate(0)"/>
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--track)" transform="rotate(22.5)"/>
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--track)" transform="rotate(45)"/>
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--track)" transform="rotate(67.5)"/>
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--track)" transform="rotate(90)"/>
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--track)" transform="rotate(112.5)"/>
+            <rect x="-3" y="-88" width="6" height="20" rx="3" fill="var(--track)" transform="rotate(135)"/>
+          </g>
+        </svg>
+
+        <div class="sc-cover__copy">
+          <div class="eb-row eb-row--sm">
+            <span class="eb-chip eb-chip--accent eb-chip--sm"><span class="eb-chip__dot"></span>Mobile-First · 2026</span>
+            <span class="eb-chip eb-chip--sm">10+ Web Apps</span>
+            <span class="eb-chip eb-chip--sm">Zero Dependencies</span>
+          </div>
+          <h1 class="eb-title-xl">Ember Design System</h1>
+          <p class="eb-body" style="max-width:48ch">
+            Architectural minimalism generalized from the Ember Brand Book. Warm graphite dark and alabaster light surfaces, one glowing accent per app, crisp hairlines, tabular numbers, and signature tick-mark scales.
+          </p>
+          <div class="eb-row eb-row--sm" style="margin-top:4px">
+            <a href="#charts" class="eb-btn eb-btn--primary">Explore Charts</a>
+            <a href="#themes" class="eb-btn eb-btn--outline">Switch Themes</a>
+            <a href="./examples/app-shell.html" class="eb-btn eb-btn--ghost">Starter Template</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           1. THEMES & COLOR VARIATIONS (Dark + Light, 6 Vibrant Accents)
+           ================================================================ -->
+      <section class="sc-section" id="themes">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">01 · Foundations</span>
+            <h2 class="eb-title-l">Color Variations &amp; Polarities</h2>
+            <p class="eb-body-s">One glowing accent per application. Switch freely between Dark Graphite and Light Alabaster across 6 calibrated palettes (12 full themes).</p>
+          </div>
+          <div class="eb-seg eb-seg--sm" role="group" aria-label="Polarity switcher" id="polaritySeg">
+            <button type="button" data-polarity="dark" aria-pressed="true">Dark</button>
+            <button type="button" data-polarity="light" aria-pressed="false">Light</button>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-grid--3" id="paletteGrid">
+          <button type="button" class="sc-palette-card" data-accent-pick="ember" aria-pressed="true">
+            <div class="sc-palette-bar">
+              <span style="background:#FF7A3D"></span>
+              <span style="background:#FFB08A"></span>
+              <span style="background:#D94E14"></span>
+            </div>
+            <div class="eb-row eb-row--between eb-row--nowrap">
+              <strong class="eb-label">Ember</strong>
+              <span class="eb-caption eb-mono">#FF7A3D</span>
+            </div>
+            <span class="eb-body-s">Signature thermal orange. Flagship apps, energy, alerts, productivity.</span>
+          </button>
+
+          <button type="button" class="sc-palette-card" data-accent-pick="frost" aria-pressed="false">
+            <div class="sc-palette-bar">
+              <span style="background:#8DB8FF"></span>
+              <span style="background:#C2DAFF"></span>
+              <span style="background:#1D63DC"></span>
+            </div>
+            <div class="eb-row eb-row--between eb-row--nowrap">
+              <strong class="eb-label">Frost</strong>
+              <span class="eb-caption eb-mono">#8DB8FF</span>
+            </div>
+            <span class="eb-body-s">Signature cryo blue. Cloud infra, finance, cooling, telemetry.</span>
+          </button>
+
+          <button type="button" class="sc-palette-card" data-accent-pick="volt" aria-pressed="false">
+            <div class="sc-palette-bar">
+              <span style="background:#B8F25A"></span>
+              <span style="background:#D7FA9E"></span>
+              <span style="background:#467F08"></span>
+            </div>
+            <div class="eb-row eb-row--between eb-row--nowrap">
+              <strong class="eb-label">Volt</strong>
+              <span class="eb-caption eb-mono">#B8F25A</span>
+            </div>
+            <span class="eb-body-s">Architectural acid lime. Real-time ops, developer consoles, metrics.</span>
+          </button>
+
+          <button type="button" class="sc-palette-card" data-accent-pick="cobalt" aria-pressed="false">
+            <div class="sc-palette-bar">
+              <span style="background:#7690FF"></span>
+              <span style="background:#B8C6FF"></span>
+              <span style="background:#3450E0"></span>
+            </div>
+            <div class="eb-row eb-row--between eb-row--nowrap">
+              <strong class="eb-label">Cobalt</strong>
+              <span class="eb-caption eb-mono">#7690FF</span>
+            </div>
+            <span class="eb-body-s">Electric indigo-blue. AI workspaces, knowledge bases, SaaS suites.</span>
+          </button>
+
+          <button type="button" class="sc-palette-card" data-accent-pick="jade" aria-pressed="false">
+            <div class="sc-palette-bar">
+              <span style="background:#3ED8A2"></span>
+              <span style="background:#8CEDCC"></span>
+              <span style="background:#0B8059"></span>
+            </div>
+            <div class="eb-row eb-row--between eb-row--nowrap">
+              <strong class="eb-label">Jade</strong>
+              <span class="eb-caption eb-mono">#3ED8A2</span>
+            </div>
+            <span class="eb-body-s">Mineral emerald. Sustainability, wealth portfolios, health systems.</span>
+          </button>
+
+          <button type="button" class="sc-palette-card" data-accent-pick="crimson" aria-pressed="false">
+            <div class="sc-palette-bar">
+              <span style="background:#FF6B8A"></span>
+              <span style="background:#FFB0C1"></span>
+              <span style="background:#C81E49"></span>
+            </div>
+            <div class="eb-row eb-row--between eb-row--nowrap">
+              <strong class="eb-label">Crimson</strong>
+              <span class="eb-caption eb-mono">#FF6B8A</span>
+            </div>
+            <span class="eb-body-s">Signal rose-coral. Creative studios, media platforms, incidents.</span>
+          </button>
+        </div>
+
+        <div class="eb-grid eb-grid--4" id="tokenSwatchGrid">
+          <!-- Populated dynamically with click-to-copy tokens -->
+        </div>
+      </section>
+
+      <!-- ================================================================
+           2. TYPOGRAPHY & TABULAR NUMERALS
+           ================================================================ -->
+      <section class="sc-section" id="typography">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">02 · Foundations</span>
+            <h2 class="eb-title-l">Typography &amp; Hero Numerals</h2>
+            <p class="eb-body-s">Geist with tabular lining figures (<code class="eb-mono">tnum</code>) across the entire system so live dashboards never jitter.</p>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-grid--2">
+          <div class="eb-card">
+            <span class="eb-overline">Numerals</span>
+            <div class="eb-stack eb-stack--md">
+              <div class="eb-row eb-row--between">
+                <span class="eb-num-xl">94.8<span class="eb-unit eb-unit--accent">%</span></span>
+                <span class="eb-caption eb-mono">num-xl · 64/300</span>
+              </div>
+              <hr class="eb-divider" />
+              <div class="eb-row eb-row--between">
+                <span class="eb-num-l">1,284<span class="eb-unit">ms</span></span>
+                <span class="eb-caption eb-mono">num-l · 44/300</span>
+              </div>
+              <hr class="eb-divider" />
+              <div class="eb-row eb-row--between">
+                <span class="eb-num-m">57.7<span class="eb-unit">GB</span></span>
+                <span class="eb-caption eb-mono">num-m · 28/400</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="eb-card">
+            <span class="eb-overline">Text Hierarchy</span>
+            <div class="eb-stack eb-stack--sm">
+              <div class="eb-title-l">Architectural Overview</div>
+              <div class="eb-title-m">Workspace Telemetry</div>
+              <div class="eb-title-s">Cluster Performance</div>
+              <div class="eb-label">Interactive Label · 15/500</div>
+              <div class="eb-body-s">Secondary body copy for descriptions, hints, and contextual metadata.</div>
+              <div class="eb-caption">Updated 3 minutes ago · 12px subtle</div>
+              <div class="eb-overline">Section Overline · +0.09em</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           3. BUTTONS, BUTTON GROUPS & ROUND BUTTONS
+           ================================================================ -->
+      <section class="sc-section" id="buttons">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">03 · Controls</span>
+            <h2 class="eb-title-l">Buttons, Groups &amp; Round Buttons</h2>
+            <p class="eb-body-s">Minimum 44px touch targets on mobile. Pill and architectural rounded radii. Includes brand-book RoundButton header &amp; stepper actions.</p>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-grid--2">
+          <div class="eb-card">
+            <span class="eb-overline">Variants &amp; States</span>
+            <div class="eb-row eb-row--sm">
+              <button type="button" class="eb-btn eb-btn--primary">Primary Action</button>
+              <button type="button" class="eb-btn eb-btn--ink">Ink Solid</button>
+              <button type="button" class="eb-btn eb-btn--soft">Accent Soft</button>
+              <button type="button" class="eb-btn">Secondary</button>
+              <button type="button" class="eb-btn eb-btn--outline">Outline</button>
+              <button type="button" class="eb-btn eb-btn--ghost">Ghost</button>
+              <button type="button" class="eb-btn eb-btn--danger">Destructive</button>
+            </div>
+            <div class="eb-row eb-row--sm">
+              <button type="button" class="eb-btn eb-btn--primary eb-btn--arch eb-btn--sm">Small Arch</button>
+              <button type="button" class="eb-btn eb-btn--arch">Default Arch</button>
+              <button type="button" class="eb-btn eb-btn--ink eb-btn--lg">Large</button>
+              <button type="button" class="eb-btn eb-btn--primary is-loading">
+                <span class="eb-spinner eb-spinner--sm eb-spinner--on-accent" aria-hidden="true"></span>
+                <span class="eb-btn__label">Saving</span>
+              </button>
+              <button type="button" class="eb-btn" disabled>Disabled</button>
+            </div>
+          </div>
+
+          <div class="eb-card">
+            <span class="eb-overline">Button Groups &amp; RoundButton (Brand Book)</span>
+            <div class="eb-stack eb-stack--md">
+              <div class="eb-btn-group" role="group" data-toggle aria-label="Timeframe">
+                <button type="button" class="eb-btn" aria-pressed="true">Day</button>
+                <button type="button" class="eb-btn" aria-pressed="false">Week</button>
+                <button type="button" class="eb-btn" aria-pressed="false">Month</button>
+                <button type="button" class="eb-btn" aria-pressed="false">Year</button>
+              </div>
+              <div class="eb-btn-group eb-btn-group--arch eb-btn-group--sm" role="group" data-toggle aria-label="View mode">
+                <button type="button" class="eb-btn" aria-pressed="true">Grid</button>
+                <button type="button" class="eb-btn" aria-pressed="false">Table</button>
+                <button type="button" class="eb-btn" aria-pressed="false">Timeline</button>
+              </div>
+              <div class="eb-row eb-row--sm">
+                <button type="button" class="eb-round-btn" aria-label="Back">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="eb-round-btn" aria-label="Security verified">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+                </button>
+                <button type="button" class="eb-round-btn" data-toggle aria-pressed="true" aria-label="Toggle favorite">
+                  <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                </button>
+                <button type="button" class="eb-round-btn eb-round-btn--step" aria-label="Decrease">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+                </button>
+                <button type="button" class="eb-round-btn eb-round-btn--step eb-round-btn--primary" aria-label="Primary add action">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           4. FLOATING ALERTS & NOTIFICATIONS
+           ================================================================ -->
+      <section class="sc-section" id="alerts">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">04 · Feedback</span>
+            <h2 class="eb-title-l">Floating Alerts &amp; Notifications</h2>
+            <p class="eb-body-s">Live toast queue with pause-on-hover, auto-dismiss tick progress line, and safe mobile bottom spacing. Plus inline status banners.</p>
+          </div>
+        </div>
+
+        <div class="eb-card">
+          <span class="eb-overline">Trigger Floating Toasts</span>
+          <div class="eb-row eb-row--sm">
+            <button type="button" class="eb-btn eb-btn--soft" data-fire-toast="accent">Accent Toast</button>
+            <button type="button" class="eb-btn" data-fire-toast="success">Success Toast</button>
+            <button type="button" class="eb-btn" data-fire-toast="info">Info Toast</button>
+            <button type="button" class="eb-btn" data-fire-toast="warning">Warning Toast</button>
+            <button type="button" class="eb-btn eb-btn--danger" data-fire-toast="danger">Error Toast</button>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-grid--2">
+          <div class="eb-alert eb-alert--accent" role="status">
+            <svg class="eb-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            <div class="eb-alert__body">
+              <div class="eb-alert__title">System theme synchronized</div>
+              <div class="eb-alert__desc">All 10 connected web apps automatically receive updated tokens.</div>
+            </div>
+          </div>
+
+          <div class="eb-alert eb-alert--success" role="status">
+            <svg class="eb-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <div class="eb-alert__body">
+              <div class="eb-alert__title">Deployment completed</div>
+              <div class="eb-alert__desc">Production build rolled out to eu-central-1 in 38 seconds.</div>
+            </div>
+          </div>
+
+          <div class="eb-alert eb-alert--warning" role="status">
+            <svg class="eb-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+            <div class="eb-alert__body">
+              <div class="eb-alert__title">API rate limit at 84%</div>
+              <div class="eb-alert__desc">Consider enabling request caching on the reporting gateway.</div>
+            </div>
+          </div>
+
+          <div class="eb-alert eb-alert--danger" role="alert">
+            <svg class="eb-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+            <div class="eb-alert__body">
+              <div class="eb-alert__title">Webhook delivery failed</div>
+              <div class="eb-alert__desc">Endpoint returned HTTP 503. Automatic retry scheduled in 2 minutes.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           5. FORMS & INPUT CONTROLS
+           ================================================================ -->
+      <section class="sc-section" id="forms">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">05 · Input</span>
+            <h2 class="eb-title-l">Forms &amp; Controls</h2>
+            <p class="eb-body-s">Clean sunken fields, crisp focus rings tied to the active accent, validation states, password toggle, steppers, switches, and sliders.</p>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-grid--2">
+          <form class="eb-card eb-stack" onsubmit="event.preventDefault(); Ember.toast({variant:'success', title:'Form submitted', description:'All fields passed validation.'});">
+            <div class="eb-field">
+              <label class="eb-field__label" for="fSearch">Search workspace</label>
+              <div class="eb-input-wrap has-lead">
+                <span class="eb-input-wrap__lead">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </span>
+                <input id="fSearch" type="search" class="eb-input" placeholder="Find apps, nodes, metrics..." />
+              </div>
+            </div>
+
+            <div class="eb-grid eb-grid--2">
+              <div class="eb-field">
+                <label class="eb-field__label" for="fName">Project name</label>
+                <input id="fName" type="text" class="eb-input is-valid" value="Atlas Analytics" />
+              </div>
+              <div class="eb-field">
+                <label class="eb-field__label" for="fRegion">Region</label>
+                <select id="fRegion" class="eb-select">
+                  <option>eu-central-1 (Frankfurt)</option>
+                  <option>eu-west-1 (Dublin)</option>
+                  <option>us-east-1 (Virginia)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="eb-field">
+              <label class="eb-field__label" for="fPass">API Secret</label>
+              <div class="eb-input-wrap has-trail">
+                <input id="fPass" type="password" class="eb-input" value="em_live_9a82f4e11b7" />
+                <span class="eb-input-wrap__trail">
+                  <button type="button" class="eb-input-btn" data-pw-toggle aria-label="Show password">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </span>
+              </div>
+            </div>
+
+            <div class="eb-field">
+              <label class="eb-field__label" for="fErr">Domain alias</label>
+              <input id="fErr" type="text" class="eb-input is-invalid" value="bad domain!" />
+              <span class="eb-field__error">Must contain only letters, numbers, and hyphens.</span>
+            </div>
+
+            <div class="eb-field">
+              <label class="eb-field__label" for="fNotes">Release notes</label>
+              <textarea id="fNotes" class="eb-textarea" placeholder="Describe what changed in this version..."></textarea>
+            </div>
+
+            <button type="submit" class="eb-btn eb-btn--primary eb-btn--block">Save Configuration</button>
+          </form>
+
+          <div class="eb-card eb-stack eb-stack--lg">
+            <div class="eb-stack eb-stack--sm">
+              <span class="eb-overline">Toggles &amp; Selection</span>
+              <label class="eb-switch">
+                <span>Real-time telemetry streaming</span>
+                <input type="checkbox" checked />
+              </label>
+              <label class="eb-switch">
+                <span>Automated nightly snapshots</span>
+                <input type="checkbox" />
+              </label>
+            </div>
+
+            <hr class="eb-divider" />
+
+            <div class="eb-grid eb-grid--2-compact">
+              <div class="eb-stack eb-stack--xs">
+                <span class="eb-overline">Checkboxes</span>
+                <label class="eb-check"><input type="checkbox" checked /> Mobile push</label>
+                <label class="eb-check"><input type="checkbox" checked /> Digest email</label>
+                <label class="eb-check"><input type="checkbox" /> SMS fallback</label>
+              </div>
+              <div class="eb-stack eb-stack--xs">
+                <span class="eb-overline">Radio</span>
+                <label class="eb-radio"><input type="radio" name="plan" checked /> Standard</label>
+                <label class="eb-radio"><input type="radio" name="plan" /> Priority</label>
+                <label class="eb-radio"><input type="radio" name="plan" /> Dedicated</label>
+              </div>
+            </div>
+
+            <hr class="eb-divider" />
+
+            <div class="eb-slider-wrap">
+              <div class="eb-row eb-row--between">
+                <label class="eb-field__label" for="fSlider">Gauge Preview Value</label>
+                <span class="eb-label" id="sliderOut">68%</span>
+              </div>
+              <input id="fSlider" type="range" class="eb-slider" min="0" max="100" value="68" data-output="sliderOut" data-unit="%" />
+              <div class="eb-caption">Drag to scrub the live TickGauge below.</div>
+            </div>
+
+            <div class="eb-row eb-row--between">
+              <span class="eb-field__label">Replica count</span>
+              <div class="eb-stepper" data-min="1" data-max="16" data-step="1">
+                <button type="button" class="eb-stepper__btn" data-step-dir="-1" aria-label="Decrease replicas">−</button>
+                <span class="eb-stepper__val">4</span>
+                <button type="button" class="eb-stepper__btn" data-step-dir="1" aria-label="Increase replicas">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           6. CHIPS & BADGES
+           ================================================================ -->
+      <section class="sc-section" id="chips">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">06 · Metadata</span>
+            <h2 class="eb-title-l">Chips &amp; Filter Tags</h2>
+            <p class="eb-body-s">Compact status indicators, interactive multi-select filters, count badges, and dismissible tokens.</p>
+          </div>
+        </div>
+
+        <div class="eb-card eb-stack">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">Status &amp; Semantic</span>
+            <div class="eb-row eb-row--sm">
+              <span class="eb-chip eb-chip--accent"><span class="eb-chip__dot"></span>Active</span>
+              <span class="eb-chip eb-chip--solid">Featured</span>
+              <span class="eb-chip eb-chip--success"><span class="eb-chip__dot"></span>Healthy</span>
+              <span class="eb-chip eb-chip--warning"><span class="eb-chip__dot"></span>Degraded</span>
+              <span class="eb-chip eb-chip--danger"><span class="eb-chip__dot"></span>Critical</span>
+              <span class="eb-chip eb-chip--info"><span class="eb-chip__dot"></span>Syncing</span>
+            </div>
+          </div>
+          <hr class="eb-divider" />
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">Interactive Filter Chips (Click to toggle)</span>
+            <div class="eb-row eb-row--sm">
+              <button type="button" class="eb-chip" data-selectable aria-pressed="true">All Apps <span class="eb-chip__count">12</span></button>
+              <button type="button" class="eb-chip" data-selectable aria-pressed="false">Analytics <span class="eb-chip__count">4</span></button>
+              <button type="button" class="eb-chip" data-selectable aria-pressed="false">IoT Fleet <span class="eb-chip__count">3</span></button>
+              <button type="button" class="eb-chip" data-selectable aria-pressed="false">Finance <span class="eb-chip__count">2</span></button>
+              <button type="button" class="eb-chip" data-selectable aria-pressed="false">AI Studio <span class="eb-chip__count">3</span></button>
+            </div>
+          </div>
+          <hr class="eb-divider" />
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">Dismissible Chips</span>
+            <div class="eb-row eb-row--sm">
+              <span class="eb-chip">region:eu-central<button type="button" class="eb-chip__remove" aria-label="Remove tag">×</button></span>
+              <span class="eb-chip">tier:production<button type="button" class="eb-chip__remove" aria-label="Remove tag">×</button></span>
+              <span class="eb-chip">mobile-first<button type="button" class="eb-chip__remove" aria-label="Remove tag">×</button></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           7. CARDS, ENTITY CARDS (RoomCard) & STAT TILES
+           ================================================================ -->
+      <section class="sc-section" id="cards">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">07 · Surfaces</span>
+            <h2 class="eb-title-l">Cards, EntityCards &amp; StatTiles</h2>
+            <p class="eb-body-s">Generalized from Ember Brand Book's RoomCard &amp; StatTile. Built for mobile 2-up grids and spacious desktop layouts.</p>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-grid--2-compact eb-grid--4">
+          <a href="#cards" class="eb-entity-card">
+            <div class="eb-row eb-row--between eb-row--nowrap">
+              <span class="eb-entity-card__name">API Gateway</span>
+              <span class="eb-status-disc" aria-label="Active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              </span>
+            </div>
+            <span class="eb-num-l">99.8<span class="eb-unit">%</span></span>
+            <div data-tickbar data-val="99.8" data-min="90" data-max="100"></div>
+            <div class="eb-entity-card__meta"><span>EU-Central · 2m ago</span></div>
+          </a>
+
+          <a href="#cards" class="eb-entity-card">
+            <div class="eb-row eb-row--between eb-row--nowrap">
+              <span class="eb-entity-card__name">Studio North</span>
+              <span class="eb-status-disc eb-status-disc--success" aria-label="Optimal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+              </span>
+            </div>
+            <span class="eb-num-l">21.8<span class="eb-unit">°C</span></span>
+            <div data-tickbar data-val="21.8" data-min="15" data-max="27"></div>
+            <div class="eb-entity-card__meta"><span>Comfort · 3m ago</span></div>
+          </a>
+
+          <a href="#cards" class="eb-entity-card">
+            <div class="eb-row eb-row--between eb-row--nowrap">
+              <span class="eb-entity-card__name">Revenue MRR</span>
+              <span class="eb-status-disc" aria-label="Growing">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m22 7-8.5 8.5-5-5L2 17"/></svg>
+              </span>
+            </div>
+            <span class="eb-num-l">84.2<span class="eb-unit">k€</span></span>
+            <div data-tickbar data-val="84.2" data-min="0" data-max="110"></div>
+            <div class="eb-entity-card__meta"><span>+12.4% MoM</span></div>
+          </a>
+
+          <a href="#cards" class="eb-entity-card">
+            <div class="eb-row eb-row--between eb-row--nowrap">
+              <span class="eb-entity-card__name">GPU Cluster</span>
+              <span class="eb-status-disc eb-status-disc--warning" aria-label="High Load">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+              </span>
+            </div>
+            <span class="eb-num-l">76<span class="eb-unit">%</span></span>
+            <div data-tickbar data-val="76" data-min="0" data-max="100"></div>
+            <div class="eb-entity-card__meta"><span>14 / 16 nodes</span></div>
+          </a>
+        </div>
+
+        <div class="eb-grid eb-grid--2-compact eb-grid--4">
+          <div class="eb-stat-tile">
+            <span class="eb-stat-tile__label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              Avg Latency
+            </span>
+            <span class="eb-num-m">42.6<span class="eb-unit">ms</span></span>
+            <span class="eb-stat-tile__delta">−8.2% vs last wk</span>
+          </div>
+          <div class="eb-stat-tile">
+            <span class="eb-stat-tile__label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              Active Users
+            </span>
+            <span class="eb-num-m">14.9<span class="eb-unit">k</span></span>
+            <span class="eb-stat-tile__delta">+4.1% today</span>
+          </div>
+          <div class="eb-stat-tile">
+            <span class="eb-stat-tile__label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>
+              Humidity
+            </span>
+            <span class="eb-num-m">57.7<span class="eb-unit">%</span></span>
+            <span class="eb-stat-tile__delta is-flat">Optimal range</span>
+          </div>
+          <div class="eb-stat-tile">
+            <span class="eb-stat-tile__label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+              Error Rate
+            </span>
+            <span class="eb-num-m">0.18<span class="eb-unit">%</span></span>
+            <span class="eb-stat-tile__delta is-down">+0.04% spike</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           8. ARC DIAL, MODE TILES & SEGMENTED CONTROL (Brand Book Core)
+           ================================================================ -->
+      <section class="sc-section" id="dial">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">08 · Signature Controls</span>
+            <h2 class="eb-title-l">ArcDial, ModeTile &amp; SegmentedControl</h2>
+            <p class="eb-body-s">All interactive brand-book controls generalized for any bounded target: SLAs, audio gain, budgets, climate, or quotas.</p>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-grid--2">
+          <div class="eb-card" style="align-items:center;justify-content:center">
+            <div id="demoDial"></div>
+          </div>
+
+          <div class="eb-card eb-stack eb-stack--lg" style="justify-content:center">
+            <div class="eb-stack eb-stack--sm">
+              <span class="eb-overline">ModeTile (Switches live system accent)</span>
+              <div class="eb-grid eb-grid--2-compact">
+                <button type="button" class="eb-mode-tile" data-mode-group="demoMode" data-accent-pick="ember" aria-pressed="true">
+                  <span class="eb-mode-tile__disc">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                  </span>
+                  <span class="eb-mode-tile__meta"><strong>Ember / Heat</strong><small data-mode-status>Active</small></span>
+                </button>
+                <button type="button" class="eb-mode-tile" data-mode-group="demoMode" data-accent-pick="frost" aria-pressed="false">
+                  <span class="eb-mode-tile__disc">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4m12-12-4 4-4-4m0 16 4-4 4 4"/></svg>
+                  </span>
+                  <span class="eb-mode-tile__meta"><strong>Frost / Cool</strong><small data-mode-status>Standby</small></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="eb-stack eb-stack--sm">
+              <span class="eb-overline">SegmentedControl — Full (44px)</span>
+              <div class="eb-seg" role="group" aria-label="Operating profile">
+                <button type="button" aria-pressed="true">Balanced</button>
+                <button type="button" aria-pressed="false">Performance</button>
+                <button type="button" aria-pressed="false">Eco</button>
+              </div>
+            </div>
+
+            <div class="eb-stack eb-stack--sm">
+              <span class="eb-overline">SegmentedControl — Compact (30px)</span>
+              <div>
+                <div class="eb-seg eb-seg--sm" role="group" aria-label="Metric toggle">
+                  <button type="button" aria-pressed="true">Throughput</button>
+                  <button type="button" aria-pressed="false">Latency</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           9. COLLAPSE / ACCORDION
+           ================================================================ -->
+      <section class="sc-section" id="collapse">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">09 · Disclosure</span>
+            <h2 class="eb-title-l">Collapse &amp; Accordion</h2>
+            <p class="eb-body-s">Smooth CSS grid-row animation with accessible <code class="eb-mono">aria-expanded</code> states. Hairline architectural &amp; boxed variants.</p>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-grid--2">
+          <div class="eb-card">
+            <span class="eb-overline">Hairline Architectural</span>
+            <div class="eb-accordion">
+              <div class="eb-collapse is-open">
+                <button type="button" class="eb-collapse__trigger" aria-expanded="true">
+                  How do 10+ apps share one design system?
+                  <svg class="eb-collapse__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="eb-collapse__panel"><div class="eb-collapse__inner">
+                  <div class="eb-collapse__content">Import <code>css/ember.css</code> and set <code>data-theme</code> + <code>data-accent</code> on <code>&lt;html&gt;</code>. Every app keeps the same spatial rhythm and components while owning a distinct single accent.</div>
+                </div></div>
+              </div>
+              <div class="eb-collapse">
+                <button type="button" class="eb-collapse__trigger" aria-expanded="false">
+                  Does it require Tailwind, React, or a bundler?
+                  <svg class="eb-collapse__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="eb-collapse__panel"><div class="eb-collapse__inner">
+                  <div class="eb-collapse__content">No. Built on pure CSS custom properties, <code>@layer</code>, and zero-dependency JS modules. Use directly in plain HTML or drop tokens into React, Vue, Svelte, or Tailwind v4.</div>
+                </div></div>
+              </div>
+              <div class="eb-collapse">
+                <button type="button" class="eb-collapse__trigger" aria-expanded="false">
+                  Why limit each screen to one accent?
+                  <svg class="eb-collapse__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="eb-collapse__panel"><div class="eb-collapse__inner">
+                  <div class="eb-collapse__content">Visual calm makes live metrics scannable. If something isn't the primary action, active state, or key data series, it stays neutral graphite or alabaster.</div>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="eb-accordion eb-accordion--boxed" data-single="false">
+            <div class="eb-collapse is-open">
+              <button type="button" class="eb-collapse__trigger" aria-expanded="true">
+                Boxed Variant — Multi-open enabled
+                <svg class="eb-collapse__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="eb-collapse__panel"><div class="eb-collapse__inner">
+                <div class="eb-collapse__content">Set <code>data-single="false"</code> on the container when users need to compare multiple panels simultaneously on desktop or mobile.</div>
+              </div></div>
+            </div>
+            <div class="eb-collapse">
+              <button type="button" class="eb-collapse__trigger" aria-expanded="false">
+                Mobile Touch &amp; Keyboard Accessibility
+                <svg class="eb-collapse__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="eb-collapse__panel"><div class="eb-collapse__inner">
+                <div class="eb-collapse__content">Every trigger has a minimum 54px hit height, crisp focus-visible outline, and rotated chevron aligned to the active accent.</div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           10. HEADERS & NAVIGATIONS (Top, Left Rail, Drawer, Mobile Bottom)
+           ================================================================ -->
+      <section class="sc-section" id="navigation">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">10 · Navigation</span>
+            <h2 class="eb-title-l">Headers, Top Nav, Left Rail &amp; Drawer</h2>
+            <p class="eb-body-s">This page itself uses the live Left Sidebar (collapsible icon rail on desktop), Sticky Top Header, and Mobile Drawer.</p>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-grid--2">
+          <div class="eb-card eb-stack">
+            <span class="eb-overline">Top Horizontal Navigation</span>
+            <nav class="eb-topnav" aria-label="Example top navigation">
+              <a href="#navigation" class="eb-topnav__link is-active" aria-current="page">Overview</a>
+              <a href="#navigation" class="eb-topnav__link">Analytics</a>
+              <a href="#navigation" class="eb-topnav__link">Deployments</a>
+              <a href="#navigation" class="eb-topnav__link">Audit Log</a>
+              <a href="#navigation" class="eb-topnav__link">Settings</a>
+            </nav>
+
+            <span class="eb-overline" style="margin-top:8px">Brand Book Detail Header</span>
+            <div class="eb-app-header">
+              <button type="button" class="eb-round-btn eb-round-btn--sm" aria-label="Go back">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <div class="eb-app-header__center">
+                <span class="eb-overline" style="font-size:10px">Node Detail</span>
+                <span class="eb-title-m">EU-Central-04</span>
+              </div>
+              <button type="button" class="eb-round-btn eb-round-btn--sm" aria-label="Settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+              </button>
+            </div>
+
+            <div class="eb-row eb-row--sm" style="margin-top:6px">
+              <button type="button" class="eb-btn eb-btn--primary" id="openDrawerDemoBtn">Open Slide-out Drawer</button>
+              <button type="button" class="eb-btn eb-btn--outline eb-desktop-only" id="toggleRailDemoBtn">Toggle Left Rail</button>
+            </div>
+          </div>
+
+          <div class="eb-card eb-stack">
+            <span class="eb-overline">Mobile Bottom Navigation (390px Reference)</span>
+            <div class="sc-mobile-preview" style="width:100%">
+              <nav class="eb-bottom-nav" aria-label="Mobile bottom navigation preview">
+                <a href="#navigation" class="eb-bottom-nav__item is-active" aria-current="page">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                  Home
+                </a>
+                <a href="#navigation" class="eb-bottom-nav__item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/></svg>
+                  Charts
+                </a>
+                <a href="#navigation" class="eb-bottom-nav__item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                  Apps
+                </a>
+                <a href="#navigation" class="eb-bottom-nav__item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+                  Profile
+                </a>
+              </nav>
+            </div>
+            <p class="eb-caption">Safe-area inset aware, thumb-friendly bottom bar for mobile web apps.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           11. PROGRESS BARS, TICKBAR & LOADINGS
+           ================================================================ -->
+      <section class="sc-section" id="progress">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">11 · Status &amp; Motion</span>
+            <h2 class="eb-title-l">Progress Bars, TickBar &amp; Loadings</h2>
+            <p class="eb-body-s">Signature TickBar scales, smooth linear bars, indeterminate bars, stepped trackers, circular spinners, and architectural skeletons.</p>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-grid--2">
+          <div class="eb-card eb-stack eb-stack--md">
+            <div class="eb-stack eb-stack--xs">
+              <div class="eb-row eb-row--between"><span class="eb-label">Signature TickBar</span><span class="eb-caption eb-mono">68%</span></div>
+              <div data-tickbar data-val="68" data-min="0" data-max="100" data-size="lg"></div>
+            </div>
+
+            <div class="eb-stack eb-stack--xs">
+              <div class="eb-row eb-row--between"><span class="eb-body-s">Linear Determinate</span><span class="eb-caption eb-mono">74%</span></div>
+              <div class="eb-progress eb-progress--lg" role="progressbar" aria-valuenow="74" aria-valuemin="0" aria-valuemax="100">
+                <div class="eb-progress__bar" style="width:74%"></div>
+              </div>
+            </div>
+
+            <div class="eb-stack eb-stack--xs">
+              <span class="eb-body-s">Indeterminate Loading</span>
+              <div class="eb-progress is-indeterminate" aria-label="Loading">
+                <div class="eb-progress__bar"></div>
+              </div>
+            </div>
+
+            <div class="eb-stack eb-stack--xs">
+              <span class="eb-body-s">Stepped Pipeline</span>
+              <div class="eb-steps">
+                <div class="eb-steps__step is-done"><div class="eb-steps__bar"></div><span class="eb-steps__label">Build</span></div>
+                <div class="eb-steps__step is-done"><div class="eb-steps__bar"></div><span class="eb-steps__label">Test</span></div>
+                <div class="eb-steps__step is-active"><div class="eb-steps__bar"></div><span class="eb-steps__label">Deploy</span></div>
+                <div class="eb-steps__step"><div class="eb-steps__bar"></div><span class="eb-steps__label">Verify</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="eb-card eb-stack eb-stack--md">
+            <div class="eb-row eb-row--lg">
+              <div class="eb-row eb-row--sm"><span class="eb-spinner eb-spinner--sm"></span><span class="eb-caption">Small</span></div>
+              <div class="eb-row eb-row--sm"><span class="eb-spinner"></span><span class="eb-caption">Default</span></div>
+              <div class="eb-row eb-row--sm"><span class="eb-spinner eb-spinner--lg"></span><span class="eb-caption">Large</span></div>
+            </div>
+            <hr class="eb-divider" />
+            <span class="eb-overline">Architectural Skeleton Loader</span>
+            <div class="eb-row eb-row--nowrap">
+              <div class="eb-skeleton eb-skeleton--circle"></div>
+              <div class="eb-stack eb-stack--xs" style="flex:1">
+                <div class="eb-skeleton eb-skeleton--title"></div>
+                <div class="eb-skeleton eb-skeleton--line"></div>
+              </div>
+            </div>
+            <div class="eb-skeleton eb-skeleton--card"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           12. CHARTS (Line, Area, Vertical Bar, Horizontal Bar, Radar, Donut, TickGauge)
+           ================================================================ -->
+      <section class="sc-section" id="charts">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">12 · Data Visualization</span>
+            <h2 class="eb-title-l">Charts &amp; Gauges</h2>
+            <p class="eb-body-s">Zero-dependency responsive SVG charts with hover tooltips, dynamic theme reactivity, and strict adherence to Ember's visual grammar.</p>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-grid--2">
+          <!-- Line Chart -->
+          <section class="eb-chart-card">
+            <div class="eb-chart-card__head">
+              <div>
+                <h3 class="eb-chart-card__title">Line Chart · Latency Trend</h3>
+                <span class="eb-chart-card__sub">Target SLA &amp; multi-metric toggle</span>
+              </div>
+              <div class="eb-seg eb-seg--sm" role="group" aria-label="Line chart series" id="lineChartSeg">
+                <button type="button" data-series="p95" aria-pressed="true">P95</button>
+                <button type="button" data-series="p50" aria-pressed="false">P50</button>
+              </div>
+            </div>
+            <div class="eb-chart-stats" id="lineStats"></div>
+            <svg id="lineChartSvg"></svg>
+          </section>
+
+          <!-- Area Chart -->
+          <section class="eb-chart-card">
+            <div class="eb-chart-card__head">
+              <div>
+                <h3 class="eb-chart-card__title">Area Chart · Active Sessions</h3>
+                <span class="eb-chart-card__sub">Smooth Catmull-Rom gradient fill</span>
+              </div>
+              <span class="eb-chip eb-chip--sm eb-chip--accent">Live 48h</span>
+            </div>
+            <div class="eb-chart-stats" id="areaStats"></div>
+            <svg id="areaChartSvg"></svg>
+          </section>
+
+          <!-- Vertical Bar Chart -->
+          <section class="eb-chart-card">
+            <div class="eb-chart-card__head">
+              <div>
+                <h3 class="eb-chart-card__title">Bar Chart · Vertical</h3>
+                <span class="eb-chart-card__sub">Weekly deployments &amp; comparison</span>
+              </div>
+              <div class="eb-seg eb-seg--sm" role="group" aria-label="Bar chart mode" id="barChartSeg">
+                <button type="button" data-mode="single" aria-pressed="true">Single</button>
+                <button type="button" data-mode="compare" aria-pressed="false">Compare</button>
+              </div>
+            </div>
+            <svg id="vBarChartSvg"></svg>
+          </section>
+
+          <!-- Horizontal Bar Chart -->
+          <section class="eb-chart-card">
+            <div class="eb-chart-card__head">
+              <div>
+                <h3 class="eb-chart-card__title">Bar Chart · Horizontal</h3>
+                <span class="eb-chart-card__sub">Resource utilization with target marks</span>
+              </div>
+              <span class="eb-caption">Target marker |</span>
+            </div>
+            <div id="hBarChart"></div>
+          </section>
+
+          <!-- Radar Chart (Brand Book Signature) -->
+          <section class="eb-chart-card">
+            <div class="eb-chart-card__head">
+              <h3 class="eb-chart-card__title">Radar Chart · System Health</h3>
+              <span class="eb-chart-card__sub">0–100 score</span>
+            </div>
+            <svg id="radarChartSvg"></svg>
+            <div class="eb-chart-legend">
+              <span class="eb-chart-legend__item"><i class="eb-chart-legend__line"></i>Current</span>
+              <span class="eb-chart-legend__item"><i class="eb-chart-legend__line eb-chart-legend__line--dash"></i>Target</span>
+            </div>
+          </section>
+
+          <!-- Donut Chart (Brand Book Fixed 6-Slot Categorical Palette) -->
+          <section class="eb-chart-card">
+            <div class="eb-chart-card__head">
+              <h3 class="eb-chart-card__title">Donut Chart · Allocation</h3>
+              <span class="eb-chart-card__sub">6-slot safe palette + Other fold</span>
+            </div>
+            <div class="eb-donut-body">
+              <svg id="donutChartSvg"></svg>
+              <ul class="eb-donut-legend" id="donutLegend"></ul>
+            </div>
+          </section>
+        </div>
+
+        <!-- TickGauge (Brand Book 240° Arc Gauge) -->
+        <section class="eb-chart-card">
+          <div class="eb-chart-card__head">
+            <div>
+              <h3 class="eb-chart-card__title">TickGauge · Bounded Levels</h3>
+              <span class="eb-chart-card__sub">240° segmented arc with passed ticks dimmed to 36%. Synced to the slider in Forms above.</span>
+            </div>
+            <div class="eb-seg eb-seg--sm" role="group" aria-label="Gauge presets" id="gaugePresetSeg">
+              <button type="button" data-gval="24" aria-pressed="false">Low 24%</button>
+              <button type="button" data-gval="68" aria-pressed="true">Optimal 68%</button>
+              <button type="button" data-gval="92" aria-pressed="false">Peak 92%</button>
+            </div>
+          </div>
+          <div class="eb-gauge-wrap">
+            <svg id="tickGaugeSvg"></svg>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================================================================
+           13. BRAND BOOK PARITY MAPPING
+           ================================================================ -->
+      <section class="sc-section" id="parity">
+        <div class="eb-section-head">
+          <div class="eb-stack eb-stack--xs">
+            <span class="eb-overline">13 · Migration &amp; Parity</span>
+            <h2 class="eb-title-l">Ember Brand Book Parity</h2>
+            <p class="eb-body-s">Every single component from the original HVAC brand book is preserved and generalized for 10+ multi-domain apps.</p>
+          </div>
+        </div>
+
+        <div class="sc-table-wrap">
+          <table class="sc-table">
+            <thead>
+              <tr>
+                <th>Brand Book v1 (HVAC)</th>
+                <th>Ember Design System v2 (General)</th>
+                <th>Class / API</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Cover</td><td>Architectural System Hero</td><td><code>.sc-cover</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+              <tr><td>RoomCard</td><td>EntityCard (live metric summary)</td><td><code>.eb-entity-card</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+              <tr><td>TickBar</td><td>TickBar (bounded linear scale)</td><td><code>EmberCharts.tickBar()</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+              <tr><td>Dial</td><td>ArcDial (270° target control + steppers)</td><td><code>Ember.initDial()</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+              <tr><td>RoundButton</td><td>RoundButton (46px header / 58px stepper)</td><td><code>.eb-round-btn</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+              <tr><td>SegmentedControl</td><td>SegmentedControl (44px &amp; 30px)</td><td><code>.eb-seg</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+              <tr><td>ModeTile</td><td>ModeTile (selectable state tile)</td><td><code>.eb-mode-tile</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+              <tr><td>StatTile</td><td>StatTile (secondary reading + delta)</td><td><code>.eb-stat-tile</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+              <tr><td>HistoryChart</td><td>LineChart &amp; AreaChart (Catmull-Rom)</td><td><code>EmberCharts.lineChart / areaChart()</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+              <tr><td>DonutChart</td><td>DonutChart (fixed 6-slot + Other fold)</td><td><code>EmberCharts.donutChart()</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+              <tr><td>Gauge</td><td>TickGauge (240° named levels)</td><td><code>EmberCharts.tickGauge()</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+              <tr><td>RadarChart</td><td>RadarChart (tick-scale spokes + target)</td><td><code>EmberCharts.radarChart()</code></td><td><span class="eb-chip eb-chip--sm eb-chip--success">Included</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Slide-out Navigation Drawer -->
+<div class="eb-backdrop" id="drawerBackdrop"></div>
+<aside class="eb-drawer" id="mobileDrawer" aria-hidden="true" aria-label="Mobile navigation">
+  <div class="eb-row eb-row--between">
+    <div class="eb-sidebar__logo">
+      <span class="eb-brand-mark" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
+      </span>
+      <span>Ember DS 2.0</span>
+    </div>
+    <button type="button" class="eb-round-btn eb-round-btn--sm" id="closeDrawerBtn" aria-label="Close drawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="eb-stack eb-stack--xs">
+    <span class="eb-overline">Accent Palette</span>
+    <div class="sc-accent-swatches" role="group" aria-label="Select accent palette">
+      <button type="button" class="sc-swatch-dot" data-accent-pick="ember" style="background:#FF7A3D" aria-label="Ember" aria-pressed="true"></button>
+      <button type="button" class="sc-swatch-dot" data-accent-pick="frost" style="background:#8DB8FF" aria-label="Frost" aria-pressed="false"></button>
+      <button type="button" class="sc-swatch-dot" data-accent-pick="volt" style="background:#B8F25A" aria-label="Volt" aria-pressed="false"></button>
+      <button type="button" class="sc-swatch-dot" data-accent-pick="cobalt" style="background:#7690FF" aria-label="Cobalt" aria-pressed="false"></button>
+      <button type="button" class="sc-swatch-dot" data-accent-pick="jade" style="background:#3ED8A2" aria-label="Jade" aria-pressed="false"></button>
+      <button type="button" class="sc-swatch-dot" data-accent-pick="crimson" style="background:#FF6B8A" aria-label="Crimson" aria-pressed="false"></button>
+    </div>
+  </div>
+
+  <nav class="eb-nav-group" id="drawerLinks">
+    <a href="#themes" class="eb-nav-item">Colors &amp; Themes</a>
+    <a href="#typography" class="eb-nav-item">Typography</a>
+    <a href="#buttons" class="eb-nav-item">Buttons &amp; Groups</a>
+    <a href="#alerts" class="eb-nav-item">Alerts &amp; Toasts</a>
+    <a href="#forms" class="eb-nav-item">Forms &amp; Controls</a>
+    <a href="#chips" class="eb-nav-item">Chips &amp; Badges</a>
+    <a href="#cards" class="eb-nav-item">Cards &amp; Tiles</a>
+    <a href="#dial" class="eb-nav-item">ArcDial &amp; Modes</a>
+    <a href="#collapse" class="eb-nav-item">Collapse</a>
+    <a href="#navigation" class="eb-nav-item">Headers &amp; Navs</a>
+    <a href="#progress" class="eb-nav-item">Progress &amp; Load</a>
+    <a href="#charts" class="eb-nav-item">Charts &amp; Gauges</a>
+    <a href="#parity" class="eb-nav-item">Brand Parity</a>
+  </nav>
+</aside>
+
+<script src="./js/ember.js"></script>
+<script src="./js/charts.js"></script>
+<script>
+  (function () {
+    const shell = document.getElementById('appShell');
+    const drawer = document.getElementById('mobileDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+
+    // Sidebar collapse rail
+    const toggleRail = () => shell.classList.toggle('is-collapsed');
+    document.getElementById('collapseSidebarBtn').addEventListener('click', toggleRail);
+    document.getElementById('toggleRailDemoBtn').addEventListener('click', toggleRail);
+
+    // Drawer open / close
+    const openD = () => Ember.openDrawer(drawer, backdrop);
+    const closeD = () => Ember.closeDrawer(drawer, backdrop);
+    document.getElementById('openDrawerBtn').addEventListener('click', openD);
+    document.getElementById('openDrawerDemoBtn').addEventListener('click', openD);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeD);
+    backdrop.addEventListener('click', closeD);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeD(); });
+    document.querySelectorAll('#drawerLinks a').forEach((a) => a.addEventListener('click', closeD));
+
+    // Sync theme UI controls
+    function syncThemeUI() {
+      const theme = Ember.getTheme();
+      const accent = Ember.getAccent();
+      document.querySelectorAll('#polaritySeg button').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.polarity === theme));
+      });
+      document.querySelectorAll('[data-accent-pick]').forEach((el) => {
+        el.setAttribute('aria-pressed', String(el.dataset.accentPick === accent));
+      });
+      renderTokenSwatches();
+      renderAllCharts();
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => Ember.toggleTheme());
+    document.querySelectorAll('#polaritySeg button').forEach((b) => {
+      b.addEventListener('click', () => Ember.setTheme(b.dataset.polarity));
+    });
+    document.querySelectorAll('[data-accent-pick]').forEach((el) => {
+      el.addEventListener('click', () => Ember.setAccent(el.dataset.accentPick));
+    });
+    document.addEventListener('ember:themechange', syncThemeUI);
+
+    // Active sidebar link on click
+    document.querySelectorAll('.eb-sidebar .eb-nav-item[href^="#"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.eb-sidebar .eb-nav-item').forEach((n) => {
+          n.classList.remove('is-active');
+          n.removeAttribute('aria-current');
+        });
+        link.classList.add('is-active');
+        link.setAttribute('aria-current', 'page');
+      });
+    });
+
+    // Toast triggers
+    const TOAST_SAMPLES = {
+      accent: { title: 'Accent switched', description: 'Live tokens propagated across the workspace.' },
+      success: { title: 'Build deployed', description: 'Version 2.4.1 is live across all edge regions.' },
+      info: { title: 'Sync in progress', description: 'Refreshing 1,420 telemetry records.' },
+      warning: { title: 'Quota approaching limit', description: 'Monthly API usage reached 84%.' },
+      danger: { title: 'Connection lost', description: 'Retrying upstream socket in 5 seconds.' }
+    };
+    document.getElementById('quickToastBtn').addEventListener('click', () => {
+      Ember.toast({ variant: 'accent', ...TOAST_SAMPLES.accent });
+    });
+    document.querySelectorAll('[data-fire-toast]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.fireToast;
+        Ember.toast({ variant: v, ...TOAST_SAMPLES[v] });
+      });
+    });
+
+    // Dynamic token swatches with click-to-copy
+    const TOKEN_LIST = [
+      { name: '--ground', role: 'App canvas' },
+      { name: '--surface', role: 'Cards & tiles' },
+      { name: '--surface-raised', role: 'Controls & float' },
+      { name: '--ink', role: 'Primary text' },
+      { name: '--muted', role: 'Labels & units' },
+      { name: '--accent', role: 'Active accent' },
+      { name: '--accent-soft', role: 'Accent text' },
+      { name: '--mist', role: 'Secondary data' }
+    ];
+    function renderTokenSwatches() {
+      const grid = document.getElementById('tokenSwatchGrid');
+      const cs = getComputedStyle(document.documentElement);
+      grid.innerHTML = '';
+      TOKEN_LIST.forEach((t) => {
+        const val = cs.getPropertyValue(t.name).trim();
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sc-token-swatch';
+        btn.innerHTML = `
+          <span class="sc-token-swatch__chip" style="background:var(${t.name})"></span>
+          <span class="eb-stack eb-stack--xs" style="gap:1px;min-width:0">
+            <strong class="eb-mono" style="font-size:0.78rem">${t.name}</strong>
+            <span class="eb-caption">${t.role} · ${val}</span>
+          </span>
+        `;
+        btn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(`var(${t.name})`).catch(() => {});
+          Ember.toast({ variant: 'info', title: 'Token copied', description: `var(${t.name}) (${val})`, duration: 2400 });
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    // Initialize declarative TickBars
+    document.querySelectorAll('[data-tickbar]').forEach((el) => {
+      EmberCharts.tickBar(el, {
+        value: Number(el.dataset.val),
+        min: Number(el.dataset.min),
+        max: Number(el.dataset.max),
+        size: el.dataset.size || 'md'
+      });
+    });
+
+    // Initialize ArcDial
+    Ember.initDial(document.getElementById('demoDial'), {
+      label: 'Target SLA',
+      unit: '%',
+      min: 80,
+      max: 100,
+      step: 1,
+      value: 95,
+      current: 92,
+      status: 'Optimal',
+      ticks: 13
+    });
+
+    // Chart datasets
+    let lineMode = 'p95';
+    let barMode = 'single';
+    let gaugeVal = 68;
+
+    const LINE_DATA = {
+      p95: {
+        series: [48, 44, 51, 56, 49, 43, 39, 42, 46, 52, 47, 41, 38, 40, 44],
+        target: 45,
+        unit: 'ms',
+        labels: ['−14h', '−12h', '−10h', '−8h', '−6h', '−4h', '−2h', 'Now']
+      },
+      p50: {
+        series: [21, 19, 23, 25, 22, 18, 17, 19, 20, 22, 21, 18, 16, 17, 18],
+        target: 20,
+        unit: 'ms',
+        labels: ['−14h', '−12h', '−10h', '−8h', '−6h', '−4h', '−2h', 'Now']
+      }
+    };
+
+    const BAR_DATA = [
+      { label: 'Mon', value: 18, compare: 14 },
+      { label: 'Tue', value: 26, compare: 21 },
+      { label: 'Wed', value: 22, compare: 24 },
+      { label: 'Thu', value: 34, compare: 27 },
+      { label: 'Fri', value: 29, compare: 22 },
+      { label: 'Sat', value: 14, compare: 11 },
+      { label: 'Sun', value: 19, compare: 15 }
+    ];
+
+    function renderAllCharts() {
+      const ld = LINE_DATA[lineMode];
+      EmberCharts.lineChart(document.getElementById('lineChartSvg'), {
+        series: ld.series,
+        labels: ld.labels,
+        target: ld.target,
+        targetLabel: 'SLA',
+        unit: ld.unit,
+        decimals: 1,
+        statsEl: document.getElementById('lineStats'),
+        ariaLabel: `API ${lineMode} latency over the last 14 hours`
+      });
+
+      EmberCharts.areaChart(document.getElementById('areaChartSvg'), {
+        series: [1120, 1280, 1410, 1690, 1840, 1760, 1520, 1340, 1490, 1720, 1950, 2140, 2080, 2260, 2390],
+        labels: ['−48h', '−42h', '−36h', '−30h', '−24h', '−18h', '−12h', '−6h', 'Now'],
+        unit: '',
+        decimals: 0,
+        colorVar: '--accent',
+        statsEl: document.getElementById('areaStats'),
+        ariaLabel: 'Active sessions over the last 48 hours'
+      });
+
+      EmberCharts.barChartVertical(document.getElementById('vBarChartSvg'), {
+        data: barMode === 'compare' ? BAR_DATA : BAR_DATA.map(({ label, value }) => ({ label, value })),
+        primaryLabel: 'This wk',
+        compareLabel: 'Last wk',
+        ariaLabel: 'Weekly deployments bar chart'
+      });
+
+      EmberCharts.barChartHorizontal(document.getElementById('hBarChart'), {
+        max: 100,
+        unit: '%',
+        data: [
+          { label: 'Compute Nodes', value: 82, target: 85, sub: '13/16 active' },
+          { label: 'Memory Pool', value: 64, target: 75, sub: '128 GB' },
+          { label: 'Object Storage', value: 53, target: 80, tone: 'secondary', sub: '4.2 TB' },
+          { label: 'CDN Bandwidth', value: 39, target: 60, tone: 'neutral', sub: '1.8 Gbps' }
+        ]
+      });
+
+      EmberCharts.radarChart(document.getElementById('radarChartSvg'), {
+        title: 'System Health',
+        max: 100,
+        axes: [
+          { label: 'Uptime', value: 94, target: 98 },
+          { label: 'Speed', value: 82, target: 85 },
+          { label: 'Security', value: 88, target: 90 },
+          { label: 'Mobile UX', value: 91, target: 85 },
+          { label: 'Cost Eff.', value: 72, target: 80 },
+          { label: 'A11y', value: 86, target: 92 }
+        ]
+      });
+
+      EmberCharts.donutChart(document.getElementById('donutChartSvg'), document.getElementById('donutLegend'), {
+        unit: ' €',
+        otherLabel: 'Other',
+        ariaLabel: 'Resource budget allocation by platform',
+        parts: [
+          { name: 'Compute', value: 7795 },
+          { name: 'Database', value: 2358 },
+          { name: 'AI Inference', value: 1842 },
+          { name: 'Storage', value: 1396 },
+          { name: 'Edge CDN', value: 1204 },
+          { name: 'Observability', value: 1134 },
+          { name: 'DNS & Misc', value: 310 }
+        ]
+      });
+
+      EmberCharts.tickGauge(document.getElementById('tickGaugeSvg'), {
+        label: 'System Load',
+        min: 0,
+        max: 100,
+        unit: '%',
+        decimals: 0,
+        value: gaugeVal,
+        levels: [
+          { to: 35, label: 'Idle' },
+          { to: 75, label: 'Optimal' },
+          { to: 100, label: 'Peak' }
+        ]
+      });
+    }
+
+    // Chart interactive switches
+    document.querySelectorAll('#lineChartSeg button').forEach((b) => {
+      b.addEventListener('click', () => { lineMode = b.dataset.series; renderAllCharts(); });
+    });
+    document.querySelectorAll('#barChartSeg button').forEach((b) => {
+      b.addEventListener('click', () => { barMode = b.dataset.mode; renderAllCharts(); });
+    });
+    document.querySelectorAll('#gaugePresetSeg button').forEach((b) => {
+      b.addEventListener('click', () => {
+        gaugeVal = Number(b.dataset.gval);
+        const sl = document.getElementById('fSlider');
+        sl.value = String(gaugeVal);
+        sl.dispatchEvent(new Event('input', { bubbles: true }));
+        renderAllCharts();
+      });
+    });
+    document.getElementById('fSlider').addEventListener('input', (e) => {
+      gaugeVal = Number(e.target.value);
+      EmberCharts.tickGauge(document.getElementById('tickGaugeSvg'), {
+        label: 'System Load', min: 0, max: 100, unit: '%', decimals: 0, value: gaugeVal,
+        levels: [{ to: 35, label: 'Idle' }, { to: 75, label: 'Optimal' }, { to: 100, label: 'Peak' }]
+      });
+    });
+
+    // Initial render
+    syncThemeUI();
+  })();
+</script>
+</body>
+</html>
